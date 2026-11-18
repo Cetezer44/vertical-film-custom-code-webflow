@@ -39,17 +39,19 @@ npm install          # une seule fois
 # … modifier les fichiers dans src/ …
 npm run build        # régénère dist/
 git add -A && git commit -m "Description du changement"
-git tag v1.0.1       # nouvelle version
+git tag v1.0.0       # nouvelle version
 git push origin main --tags
 ```
 
-Puis, dans Webflow, remplacer `@v1.0.0` par `@v1.0.1` dans les URL jsDelivr (Site settings › Custom code,
+Puis, dans Webflow, remplacer la version dans les URL jsDelivr (Site settings › Custom code,
 et les pages listées ci-dessus), et publier.
 
-Les URL pointent sur un **tag** : une version publiée ne change jamais, donc aucun problème de cache
-et un retour arrière se fait en remettant l'ancien numéro de version.
+**Version actuellement appelée par Webflow :** le commit `f61a873449a031473c52bb05c26fd4a041d691ff`
+(`…/vertical-film-custom-code-webflow@f61a873449a031473c52bb05c26fd4a041d691ff/dist/…`).
+Après `@`, jsDelivr accepte un tag (`@v1.0.0`) ou l'identifiant complet d'un commit : les deux sont figés,
+donc aucun problème de cache, et un retour arrière se fait en remettant l'ancienne version.
 
-Pour tester sans créer de version : `@main` à la place de `@v1.0.0` (cache jsDelivr jusqu'à 12 h,
+Pour tester sans créer de version : `@main` (cache jsDelivr jusqu'à 12 h,
 purge possible sur https://www.jsdelivr.com/tools/purge).
 
 ## Optimisations faites lors de la migration
