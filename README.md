@@ -20,7 +20,8 @@ Custom code (CSS + JS) du site [verticalfilms.fr](https://www.verticalfilms.fr),
 | Accueil › Footer | `dist/home.min.js` |
 | Liste de projets › Footer | `dist/projets.min.js` + Finsweet CMS Filter, imagesLoaded |
 | Projets (template) › Footer | `dist/projet.min.js` |
-| Secteurs d'activités (template) › Head | `dist/secteur.min.css` + `dist/secteur.min.js` |
+| Secteurs d'activités (template) › Head | `dist/secteur.min.js` |
+| Secteurs d'activités (template) › embed `data-vf="css"` | `dist/secteur.min.css` (dans un embed pour que la page reste stylée dans le Designer) |
 
 `global.min.js` télécharge à la demande, uniquement si la page contient les éléments concernés :
 Fancybox (`.lightbox-link`), Swiper (`#basic-swiper`, `.trusted-by-swiper`),
