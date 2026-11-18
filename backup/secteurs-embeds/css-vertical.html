@@ -1,0 +1,48 @@
+<style>
+/* ================= Mise en page « trois vidéos verticales 9:16 » =================
+   Pilotée par le champ CMS « Mise en page des films », recopié dans l'attribut
+   data-films du bloc racine. Tant que la valeur ne contient pas « vertical »,
+   c'est le carrousel 16:9 qui s'affiche et toute cette feuille reste inerte. */
+
+.vfs-vrow{display:none}
+.vfs-root[data-films*="ertical"] .vfs-carousel{display:none}
+.vfs-root[data-films*="ertical"] .vfs-vrow{display:grid}
+.vfs-root[data-films*="ertical"] .vfs-films{padding-block:clamp(12px,2vw,28px) clamp(88px,9vw,150px)}
+
+/* Le bloc contact s'aligne sur la rangée de trois vidéos (1 000 px). */
+.vfs-root[data-films*="ertical"] .vfs-cta-row{max-width:1000px}
+.vfs-root[data-films*="ertical"] .vfs-cta-row .vfs-spacer{display:none}
+
+.vfs-vrow{--row:1000px;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.6vw,40px);max-width:var(--row);margin:0 auto;align-items:start}
+.vfs-vcard{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.4vw,20px);min-width:0;cursor:pointer;color:var(--ink)}
+.vfs-vcard .vfs-box{position:relative;width:100%;aspect-ratio:9 / 16;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .4s ease,opacity .4s ease}
+.vfs-vcard .vfs-frame{position:absolute;inset:0;border-radius:clamp(10px,1.6vw,var(--radius));overflow:hidden;container-type:size;background:radial-gradient(120% 80% at 50% 0%,#2a2c45 0%,var(--ink) 70%);box-shadow:0 26px 50px -30px rgba(17,18,31,.6)}
+.vfs-vcard iframe,.vfs-vcard video{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);height:max(100cqh,177.78cqw);transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .4s ease;object-fit:cover}
+.vfs-vcard iframe.vfs-ready,.vfs-vcard video.vfs-ready{opacity:1}
+.vfs-vcard .vfs-play{position:absolute;left:50%;top:50%;width:clamp(34px,4.4vw,64px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.85);border-radius:50%;background:rgba(250,246,242,.9);display:grid;place-items:center;opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;z-index:1}
+.vfs-vcard .vfs-play::after{content:"";margin-left:12%;border-style:solid;border-width:.55em 0 .55em .9em;border-color:transparent transparent transparent var(--ink);font-size:clamp(9px,1.1vw,15px)}
+.vfs-vcard .vfs-sound-hint{position:absolute;left:50%;bottom:clamp(8px,1.2vw,16px);transform:translateX(-50%);font-size:clamp(10px,.85vw,12px);font-weight:500;background:rgba(17,18,31,.72);color:var(--cream);padding:.35em .9em;border-radius:99px;opacity:0;transition:opacity .3s ease;white-space:nowrap;pointer-events:none;z-index:1}
+.vfs-vcard .vfs-label{font-family:var(--serif);font-weight:600;letter-spacing:-0.01em;font-size:clamp(13px,1.6vw,24px);white-space:nowrap;transition:opacity .4s ease}
+.vfs-vcard:hover .vfs-box,.vfs-vcard:focus-visible .vfs-box{transform:translateY(-6px)}
+.vfs-vcard:hover .vfs-play,.vfs-vcard:focus-visible .vfs-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.vfs-vcard.vfs-is-playing .vfs-play{opacity:0 !important}
+.vfs-vcard:hover .vfs-sound-hint{opacity:1}
+.vfs-vcard:focus-visible{outline:none}
+.vfs-vcard:focus-visible .vfs-frame{outline:3px solid var(--lilac);outline-offset:4px}
+
+/* Vidéo agrandie : un lecteur s'ouvre au centre, les trois vignettes restent derrière, assombries. */
+.vfs-vrow.vfs-expanded .vfs-vcard .vfs-box{filter:brightness(.5) blur(2px);opacity:.85;transform:none}
+.vfs-vrow.vfs-expanded .vfs-vcard .vfs-label{opacity:.4}
+.vfs-vrow.vfs-expanded .vfs-vcard .vfs-play,.vfs-vrow.vfs-expanded .vfs-vcard .vfs-sound-hint{opacity:0 !important}
+.vfs-vplayer{position:absolute;z-index:6;left:50%;aspect-ratio:9 / 16;border-radius:clamp(12px,1.8vw,26px);overflow:hidden;background:var(--ink);box-shadow:0 40px 90px -30px rgba(17,18,31,.75);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+.vfs-vplayer iframe,.vfs-vplayer video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:var(--ink)}
+.vfs-vplayer .vfs-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(17,18,31,.7);color:var(--cream);font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.vfs-vplayer .vfs-close:hover,.vfs-vplayer .vfs-close:focus-visible{background:var(--pink);color:var(--ink);outline:none}
+
+@media (max-width:640px){
+  .vfs-vrow{gap:10px}
+  .vfs-vcard{gap:8px}
+  .vfs-vcard .vfs-label{font-size:12.5px}
+  .vfs-vcard .vfs-sound-hint{display:none}
+}
+</style>

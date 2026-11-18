@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Vertical Films — CSS propre à chaque page
+   Concaténé dans dist/global.min.css (un seul fichier, mis en cache une fois).
+
+   Chaque bloc est limité à sa page grâce à l'attribut data-wf-page que Webflow
+   pose sur <html> (= l'ID de la page, identique en staging et en production).
+   :where() garde une spécificité nulle : les règles pèsent exactement comme
+   quand elles étaient dans le <head> de la page.
+   ========================================================================== */
+
+/* ---------- Accueil ---------- */
+:where(html[data-wf-page="6572bcf9881d04d517fc0864"]) {
+  body.noscroll { overflow: hidden; }
+  .section-hero { contain: paint; }
+
+  /* Curseur personnalisé sur les éléments qui ne sont pas des liens */
+  .cursor-hover:hover {
+    cursor: url("https://uploads-ssl.webflow.com/656e25eed227a2da355188e0/65b28b0f27ba782d39370e77_close.svg") 17 17, auto !important;
+  }
+  .cursor-hover img { width: 35px; height: 35px; }
+
+  #current { color: #9882FF; }
+  #current .hover-nav-div { opacity: 100% !important; }
+}
+
+/* ---------- Contact ---------- */
+:where(html[data-wf-page="6572bcf9881d04d517fc086e"]) {
+  #current { color: #9882FF; }
+  #current .hover-nav-div { opacity: 100% !important; }
+}
+
+/* ---------- Mentions légales (template) ---------- */
+:where(html[data-wf-page="659bc736dfbb35d8bf80f1f5"]) {
+  #current-2 { border-bottom: 2px solid white; }
+}
+
+/* ---------- Les Studios (template) ---------- */
+:where(html[data-wf-page="657302e82973a9f34dc70baf"]) {
+  #current { color: #9882FF; }
+  #current-2 { border-bottom: 2px solid white; }
+  #current .hover-nav-div { opacity: 100% !important; }
+}
+
+/* ---------- Projets (template) ---------- */
+:where(html[data-wf-page="6572bcf9881d04d517fc0879"]) {
+  #current { color: #9882FF; }
+  #current-2 { border-bottom: 2px solid white; }
+  #current .hover-nav-div { opacity: 100% !important; }
+  .play-wrapper-single-proj-hor.is-tablet-visible { opacity: 1 !important; }
+}
+
+/* ---------- Liste de projets ---------- */
+:where(html[data-wf-page="6582e2e01d1e1d13b5a9694f"]) {
+  #current { color: #9882FF; }
+  #current-2 { border-bottom: 2px solid white; }
+  #current .hover-nav-div { opacity: 100% !important; }
+
+  .actif {
+    color: #9882FF !important;
+    border-bottom: 2px solid #9882FF !important;
+    font-weight: 500;
+  }
+  .w-radio.actif span { color: #9882FF !important; }
+
+  /* Masonry : la largeur mini des images se règle avec minmax() */
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-auto-rows: 0px;
+  }
+
+  .relative-img-video { transform: translateZ(0); }
+  .bg-video-masonry { overflow: hidden; }
+  .bg-video-masonry iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 102% !important;
+    height: 102% !important;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Appareils tactiles (ex. iPad) : jamais de vidéo, toujours l'image */
+  @media (hover: none) and (pointer: coarse) {
+    .bg-video-masonry { display: none !important; }
+    .photo-poster-video { display: block !important; opacity: 1 !important; }
+  }
+}

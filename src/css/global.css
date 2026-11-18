@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Vertical Films — CSS global (toutes les pages)
+   Chargé dans le <head> du site via jsDelivr : dist/global.min.css
+   ========================================================================== */
+
+/* ---------- Transition de page ---------- */
+body .transition { display: block; }
+.w-editor .transition { display: none; }
+.no-scroll-transition { overflow: hidden; position: relative; }
+
+/* ---------- Fancybox (lightbox) ---------- */
+.fancybox-infobar,
+.fancybox-toolbar { display: none !important; }
+.fancybox-bg { background: #09090a !important; }
+.fancybox-inner:hover {
+  cursor: url("https://uploads-ssl.webflow.com/656e25eed227a2da355188e0/65b28b0f27ba782d39370e77_close.svg"), auto !important;
+}
+.lightbox-link { outline: none; }
+.fancybox-navigation .fancybox-button--arrow_left { left: 10vw !important; }
+.fancybox-navigation .fancybox-button--arrow_right { right: 10vw !important; }
+.fancybox-button div {
+  background: #FFC5B9 !important;
+  color: black !important;
+  border-radius: 200px;
+}
+.fancybox-button { background: rgb(30 30 30 / 0%) !important; }
