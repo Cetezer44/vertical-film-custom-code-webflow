@@ -5,9 +5,6 @@
 
 /* ---------- Ajustements (ancien <head> de la page) ---------- */
 
-/* Le mot souligné ne se coupe jamais à la césure. */
-.vfs-root .vfs-hl-wave{white-space:nowrap}
-
 /* L'image d'attente du héro disparaît si aucune vidéo n'est choisie. */
 .vfs-root [data-vf="hero-poster"]:not([src]),.vfs-root [data-vf="hero-poster"][src=""]{display:none}
 
@@ -239,4 +236,40 @@
   .vfs-vcard{gap:8px}
   .vfs-vcard .vfs-label{font-size:12.5px}
   .vfs-vcard .vfs-sound-hint{display:none}
+}
+
+/* ---------- Retours client du 20/11/2026 ----------
+   Règles reprises des maquettes du client (dossier _Landing_26_11 : vertical-hotellerie
+   et vertical-hotellerie-verticales), aux noms de classes près (.hero -> .vfs-hero, etc.). */
+
+/* Titre : même césure que la maquette. Le mot souligné n'est plus insécable : combiné à
+   text-wrap:balance, c'est ce qui renvoyait « hôtellerie » ou « restauration » à la ligne. */
+.vfs-root .vfs-hl-wave{white-space:normal}
+
+/* Héro : largeur explicite, comme la maquette. Avec width:auto, la hauteur maximale
+   rétrécissait aussi la largeur (aspect-ratio) et la vidéo se décalait au redimensionnement. */
+.vfs-hero{width:100%}
+
+.vfs-vcard .vfs-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+@media (max-width:640px){
+  /* icône lecture toujours visible sur la vidéo du centre ; elle disparaît dès que la vidéo joue */
+  .vfs-card[data-pos="0"] .vfs-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .vfs-vcard .vfs-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .vfs-root[data-films*="ertical"] .vfs-films{padding-block:22px 72px}
+}
+
+@media (min-width:641px){
+  /* héro bord à bord, moins haut pour laisser voir le texte */
+  .vfs-hero{aspect-ratio:auto;height:clamp(320px,56vh,620px);min-height:0;max-height:none;margin:0;border-radius:0;padding:0;border:0;outline:0;box-shadow:none}
+  /* la vidéo est légèrement agrandie et rognée par le cadre : aucun bord ni trait de fond ne peut apparaître */
+  .vfs-hero video{inset:0;width:100%;height:100%;object-fit:cover;background:transparent;transform:scale(1.03);transform-origin:center}
+  .vfs-hero iframe{width:calc(max(100cqw,177.78cqh) * 1.02);height:calc(max(100cqh,56.25cqw) * 1.02);transform:translate(-50%,-50%) scale(1.03)}
+  .vfs-pitch{padding-block:clamp(36px,4.4vw,64px) clamp(28px,3vw,48px)}
+  /* vignettes : plus aucun liseré sombre sur les bords */
+  .vfs-card .vfs-frame,.vfs-vcard .vfs-frame{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);background:var(--cream)}
+  .vfs-card video,.vfs-card .vfs-poster,.vfs-vcard .vfs-poster{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover}
+  .vfs-card iframe,.vfs-vcard iframe{transform:translate(-50%,-50%) scale(1.03)}
+  .vfs-vplayer{-webkit-mask-image:-webkit-radial-gradient(white,black);background:var(--cream)}
+  .vfs-vplayer video{object-fit:cover;background:var(--cream)}
 }
