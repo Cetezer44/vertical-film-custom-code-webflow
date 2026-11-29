@@ -1,6 +1,7 @@
 /* ==========================================================================
    Vertical Films — Pages « Secteurs d'activités » (template CMS)
    Chargé en `defer` dans le <head> de la page via jsDelivr : dist/secteur.min.js
+   Vidéos : Vimeo uniquement (héro, carrousel 16:9 et vidéos verticales).
    ========================================================================== */
 
 /* ---------- Page (ancien embed « js ») ---------- */
@@ -13,16 +14,6 @@
   const coarse = matchMedia('(hover: none)').matches;
   const q = (s, c = root) => c.querySelector(s);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-  /* Safari n'autorise la lecture automatique que si les attributs muted et playsinline
-     sont présents dans le HTML, pas seulement posés en JavaScript. */
-  const silent = (v) => {
-    v.muted = true; v.defaultMuted = true; v.playsInline = true;
-    v.setAttribute('muted', '');
-    v.setAttribute('playsinline', '');
-    v.setAttribute('webkit-playsinline', '');
-    return v;
-  };
 
   /* ---------- 1. Titre H1 : on souligne le mot choisi dans le CMS ---------- */
   const h1 = q('[data-vf="h1"]');
@@ -44,7 +35,7 @@
   const vimeoWaiting = [];
   const loadVimeo = (cb) => {
     const ok = () => !!(window.Vimeo && window.Vimeo.Player);
-    if (vimeoState === 2) return cb(ok());
+    if (vimeoState === 2 || ok()) return cb(ok());
     vimeoWaiting.push(cb);
     if (vimeoState) return;
     vimeoState = 1;
@@ -82,17 +73,17 @@
     img.src = url;
   };
 
-  /* ---------- 3. Vidéo du héro ---------- */
+  /* ---------- 3. Vidéo du héro (Vimeo, en boucle et sans son) ---------- */
   const heroBox = q('[data-vf="hero"]');
   const heroData = q('[data-vf="hero-src"]');
   if (heroBox && heroData) {
-    const src = (heroData.getAttribute('data-src') || '').trim();
     const vimeo = (heroData.getAttribute('data-vimeo') || '').trim();
     let started = false;
     const startHero = () => {
-      if (started || (!src && !vimeo)) return;
+      if (started || !vimeo) return;
       started = true;
-      if (vimeo && window.Vimeo && window.Vimeo.Player) {
+      loadVimeo((ok) => {
+        if (!ok) return;
         const f = document.createElement('iframe');
         f.allow = 'autoplay; fullscreen; picture-in-picture';
         f.title = 'Vidéo de présentation';
@@ -100,17 +91,7 @@
         f.src = 'https://player.vimeo.com/video/' + vimeo + '?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1';
         heroBox.prepend(f);
         new Vimeo.Player(f).on('play', () => f.classList.add('vfs-ready'));
-        return;
-      }
-      if (!src) return;
-      const v = silent(document.createElement('video'));
-      v.src = src; v.loop = true; v.autoplay = true; v.preload = 'auto';
-      v.setAttribute('loop', '');
-      v.setAttribute('autoplay', '');
-      v.setAttribute('aria-hidden', 'true');
-      heroBox.prepend(v);
-      v.play().catch(() => {});
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) v.play().catch(() => {}); });
+      });
     };
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); startHero(); } }, { rootMargin: '200px' });
@@ -137,13 +118,12 @@
     const at = (k) => (n.getAttribute(k) || '').trim();
     return {
       title: t ? t.textContent.trim() : '',
-      src: at('data-src'),
       vimeo: at('data-vimeo'),
       vvimeo: at('data-vvimeo'),
       vhash: at('data-vhash'),
       poster: img ? (img.getAttribute('src') || img.currentSrc || '') : ''
     };
-  }).filter((f) => f.src || f.vimeo || f.vvimeo);
+  }).filter((f) => f.vimeo || f.vvimeo);
 
   if (!FILMS.length) { if (filmsSection) filmsSection.hidden = true; return; }
 
@@ -187,30 +167,8 @@
       return card;
     });
 
-    const nativeMedia = (card) => {
-      const f = card._film, frame = card.querySelector('.vfs-frame');
-      let v = null;
-      const mount = () => {
-        if (v || !f.src) return v;
-        v = silent(document.createElement('video'));
-        v.src = f.src; v.loop = true; v.preload = 'metadata';
-        v.setAttribute('loop', '');
-        if (f.poster) v.poster = f.poster;
-        frame.insertBefore(v, frame.querySelector('.vfs-play'));
-        return v;
-      };
-      return {
-        play: () => { const el = mount(); if (!el) return Promise.resolve(); el.muted = true; return el.play(); },
-        pause: () => { if (v) v.pause(); },
-        expand: (restart) => {
-          const el = mount(); if (!el) return;
-          if (restart) { try { el.currentTime = 0; } catch (e) {} }
-          el.muted = false; el.controls = true;
-          el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
-        },
-        collapse: () => { if (!v) return; v.pause(); v.muted = true; v.controls = false; }
-      };
-    };
+    /* Tant que le lecteur Vimeo n'est pas chargé, la vignette n'affiche que son image. */
+    const idleMedia = { ready: false, play: () => Promise.reject(), pause: () => {}, expand: () => {}, collapse: () => {} };
 
     const vimeoMedia = (card) => {
       const f = card._film, frame = card.querySelector('.vfs-frame');
@@ -238,6 +196,7 @@
         p.on('timeupdate', (d) => { lastTime = d.seconds; });
       };
       return {
+        ready: true,
         play: () => { wantPlay = true; if (!iframe || iframe.classList.contains('vfs-full')) mount(false); else if (player) player.play().catch(() => {}); return Promise.resolve(); },
         pause: () => { wantPlay = false; if (player) player.pause().catch(() => {}); },
         expand: (restart) => { wantPlay = false; mount(true, restart ? 0 : lastTime); },
@@ -245,17 +204,12 @@
       };
     };
 
-    cards.forEach((c) => { c._media = nativeMedia(c); });
+    cards.forEach((c) => { c._media = idleMedia; });
 
     if (FILMS.some((f) => f.vimeo)) {
       loadVimeo((ok) => {
         if (!ok) return;
-        cards.forEach((c) => {
-          if (!c._film.vimeo) return;
-          const old = c.querySelector('video');
-          if (old) { old.pause(); old.removeAttribute('src'); old.load(); old.remove(); }
-          c._media = vimeoMedia(c);
-        });
+        cards.forEach((c) => { if (c._film.vimeo) c._media = vimeoMedia(c); });
         /* Sur ordinateur, la vignette reprend l'image de couverture de Vimeo. */
         if (innerWidth > 640) {
           cards.forEach((c) => {
@@ -309,6 +263,7 @@
     const go = (dir) => goTo(center + dir);
 
     function expand(card, scroll) {
+      if (!card._media.ready) return;
       expandedCard = card;
       stage.classList.add('vfs-expanded');
       card._media.expand(scroll === false);
@@ -413,7 +368,7 @@
       return card;
     });
 
-    /* Aperçu muet dans la vignette : Vimeo si un identifiant existe, sinon le fichier Bunny. */
+    /* Aperçu muet dans la vignette (Vimeo). */
     const preview = (card) => {
       const f = card._film, frame = card.querySelector('.vfs-frame');
       let node = null, player = null, lastTime = 0, wantPlay = false;
@@ -441,19 +396,13 @@
             }
           }).catch(() => {});
           player.on('timeupdate', (d) => { lastTime = d.seconds; });
-        } else if (f.src) {
-          node = silent(document.createElement('video'));
-          node.src = f.src; node.loop = true; node.preload = 'metadata';
-          node.setAttribute('loop', '');
-          frame.insertBefore(node, frame.querySelector('.vfs-play'));
-          node.addEventListener('loadeddata', () => node.classList.add('vfs-ready'));
         }
       };
       return {
         mount,
-        play: () => { wantPlay = true; mount(); if (player) player.play().catch(() => {}); else if (node && node.play) node.play().catch(() => {}); },
-        pause: () => { wantPlay = false; if (player) player.pause().catch(() => {}); else if (node && node.pause) node.pause(); },
-        time: () => lastTime || (node && node.currentTime) || 0
+        play: () => { wantPlay = true; mount(); if (player) player.play().catch(() => {}); },
+        pause: () => { wantPlay = false; if (player) player.pause().catch(() => {}); },
+        time: () => lastTime || 0
       };
     };
     cards.forEach((c) => { c._p = preview(c); });
@@ -484,13 +433,6 @@
         el.title = f.title;
         el.src = vimeoUrl(f, 'autoplay=1&muted=0&badge=0&autopause=0&byline=0&title=0&portrait=0&dnt=1') + '#t=' + Math.floor(card._p.time()) + 's';
         target.insertBefore(el, target.firstChild);
-      } else if (f.src) {
-        const v = document.createElement('video');
-        v.src = f.src; v.controls = true; v.playsInline = true; v.autoplay = true;
-        v.setAttribute('playsinline', '');
-        v.setAttribute('controls', '');
-        target.insertBefore(v, target.firstChild);
-        v.play().catch(() => { v.muted = true; v.setAttribute('muted', ''); v.play().catch(() => {}); });
       }
     }
 
@@ -526,7 +468,7 @@
       openCard = null; playerEl = null;
       row.classList.remove('vfs-expanded');
       if (!el) return;
-      const media = el.querySelector('iframe, video');
+      const media = el.querySelector('iframe');
       if (media) media.remove();
       if (instant) { el.remove(); return; }
       const g = geometry(c);
